@@ -96,92 +96,104 @@ func TestDifference(t *testing.T) {
 		name   string
 		lhs    []byte
 		rhs    []byte
-		result string
+		result []byte
 		err    bool
 	}{
 		{
 			name: "Invalid json",
 			lhs:  []byte("1"),
-			rhs:  nil,
+			rhs:  []byte("abc"),
 			err:  true,
 		},
 		{
 			name:   "Not both maps: primary vs null",
 			lhs:    []byte("1"),
 			rhs:    []byte("null"),
-			result: "1",
+			result: []byte("1"),
 		},
 		{
 			name:   "Not both maps: null vs primary",
 			lhs:    []byte("null"),
 			rhs:    []byte("1"),
-			result: "null",
+			result: []byte("null"),
 		},
 		{
 			name:   "Not both maps: primary vs map",
 			lhs:    []byte(`1`),
 			rhs:    []byte(`{"a": 1}`),
-			result: "1",
+			result: []byte("1"),
 		},
 		{
 			name:   "Not both maps: map vs primary",
 			lhs:    []byte(`{"a": 1}`),
 			rhs:    []byte(`1`),
-			result: `{"a": 1}`,
+			result: []byte(`{"a": 1}`),
 		},
 		{
 			name:   "Empty map",
 			lhs:    []byte(`{"a": 1, "b": 2, "c": 3}`),
 			rhs:    []byte(`{}`),
-			result: `{"a": 1, "b": 2, "c": 3}`,
+			result: []byte(`{"a": 1, "b": 2, "c": 3}`),
 		},
 		{
 			name:   "Empty map (swap)",
 			lhs:    []byte(`{}`),
 			rhs:    []byte(`{"a": 1, "b": 2, "c": 3}`),
-			result: `{}`,
+			result: []byte(`{}`),
 		},
 		{
 			name:   "Simple map",
 			lhs:    []byte(`{"a": 1, "b": 2, "c": 3}`),
 			rhs:    []byte(`{"a": 2, "b": 3}`),
-			result: `{"c": 3}`,
+			result: []byte(`{"c": 3}`),
 		},
 		{
 			name:   "Simple map (swap)",
 			lhs:    []byte(`{"a": 2, "b": 3}`),
 			rhs:    []byte(`{"a": 1, "b": 2, "c": 3}`),
-			result: `{}`,
+			result: []byte(`{}`),
 		},
 		{
 			name:   "Nested map",
 			lhs:    []byte(`{"m": {"a": 1, "b": 2, "c": 3}, "x": 1, "y": 2, "z": 3}`),
 			rhs:    []byte(`{"m": {"a": 2, "b": 3}, "x": 2, "y": 3}`),
-			result: `{"m": { "c": 3}, "z": 3}`,
+			result: []byte(`{"m": { "c": 3}, "z": 3}`),
 		},
 		{
 			name:   "Nested map swap",
 			lhs:    []byte(`{"m": {"a": 2, "b": 3}, "x": 2, "y": 3}`),
 			rhs:    []byte(`{"m": {"a": 1, "b": 2, "c": 3}, "x": 1, "y": 2, "z": 3}`),
-			result: `{}`,
+			result: []byte(`{}`),
 		},
 		{
 			name:   "Nested map with empty map",
 			lhs:    []byte(`{"m": {}, "x": 1, "y": 2}`),
 			rhs:    []byte(`{"m": {"a": 1, "b": 2, "c": 3}, "x": 2, "y": 3}`),
-			result: `{"m": {}}`,
+			result: []byte(`{"m": {}}`),
 		},
 		{
 			name:   "More nested map 1",
 			lhs:    []byte(`{"m": {"a": 2, "b": 3}, "x": 1, "y": 2, "z": 3}`),
 			rhs:    []byte(`{"m": {"a": 1, "b": 2, "c": 3}, "x": 2, "y": 3}`),
-			result: `{"z": 3}`,
+			result: []byte(`{"z": 3}`),
 		},
 		{
 			name:   "More nested map 2",
 			lhs:    []byte(`{"m": {"a": 2, "b": 3, "c": {"x": 1, "y": 2, "z": 3}}}`),
 			rhs:    []byte(`{"m": {"a": 1, "b": 2, "c": {"x": 2, "y": 3}}}`),
-			result: `{"m": {"c": {"z": 3}}}`,
+			result: []byte(`{"m": {"c": {"z": 3}}}`),
+		},
+		{
+			name:   "LHS is empty",
+			lhs:    []byte{},
+			rhs:    []byte(`{"a": 1}`),
+			result: []byte{},
+		},
+		{
+			name:   "RHS is empty",
+			lhs:    []byte(`{"a": 1}`),
+			rhs:    []byte{},
+			result: []byte(`{"a": 1}`),
 		},
 	}
 
@@ -193,7 +205,11 @@ func TestDifference(t *testing.T) {
 				return
 			}
 			require.NoError(t, err)
-			require.JSONEq(t, tt.result, string(result))
+			if len(result) != 0 {
+				require.JSONEq(t, string(tt.result), string(result))
+			} else {
+				require.Equal(t, tt.result, result)
+			}
 		})
 	}
 }

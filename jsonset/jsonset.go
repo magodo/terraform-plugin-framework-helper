@@ -52,6 +52,9 @@ func disjointedMap(lm, rm map[string]interface{}) bool {
 // from lhs. If this is the last key in lhs, it will be removed one level upwards.
 func Difference(lhs, rhs []byte) ([]byte, error) {
 	var lv, rv interface{}
+	if len(lhs) == 0 || len(rhs) == 0 {
+		return lhs, nil
+	}
 	if err := json.Unmarshal(lhs, &lv); err != nil {
 		return nil, fmt.Errorf("JSON unmarshal lhs: %v", err)
 	}
