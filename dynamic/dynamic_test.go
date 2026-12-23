@@ -348,7 +348,7 @@ func TestFromJSON(t *testing.T) {
 						"int64_null":   types.Int64Null(),
 						"float64":      types.Float64Value(1.23),
 						"float64_null": types.Float64Null(),
-						"number":       types.NumberValue(big.NewFloat(1.23)),
+						"number":       tfNumber("1.23"),
 						"number_null":  types.NumberNull(),
 						"list": types.ListValueMust(
 							types.BoolType,
@@ -631,11 +631,11 @@ func TestFromJSONImplied(t *testing.T) {
 						"bool_null":    types.DynamicNull(),
 						"string":       types.StringValue("a"),
 						"string_null":  types.DynamicNull(),
-						"int64":        types.NumberValue(big.NewFloat(123)),
+						"int64":        tfNumber("123"),
 						"int64_null":   types.DynamicNull(),
-						"float64":      types.NumberValue(big.NewFloat(1.23)),
+						"float64":      tfNumber("1.23"),
 						"float64_null": types.DynamicNull(),
-						"number":       types.NumberValue(big.NewFloat(1.23)),
+						"number":       tfNumber("1.23"),
 						"number_null":  types.DynamicNull(),
 						"list": types.TupleValueMust(
 							[]attr.Type{
@@ -728,4 +728,12 @@ func TestFromJSONImplied(t *testing.T) {
 			require.Equal(t, tt.expect, actual)
 		})
 	}
+}
+
+func tfNumber(s string) types.Number {
+	f, _, err := big.ParseFloat(s, 10, 512, big.ToNearestEven)
+	if err != nil {
+		panic(err)
+	}
+	return types.NumberValue(f)
 }

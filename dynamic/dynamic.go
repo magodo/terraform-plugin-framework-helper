@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math/big"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -166,7 +167,11 @@ func attrValueFromJSON(b []byte, typ attr.Type) (attr.Value, error) {
 		if err := json.Unmarshal(b, &v); err != nil {
 			return nil, err
 		}
-		return types.NumberValue(big.NewFloat(v)), nil
+		f, _, err := big.ParseFloat(strings.TrimSpace(string(b)), 10, 512, big.ToNearestEven)
+		if err != nil {
+			return nil, err
+		}
+		return types.NumberValue(f), nil
 	case basetypes.ListType:
 		if b == nil || string(b) == "null" {
 			return types.ListNull(typ.ElemType), nil
@@ -351,7 +356,11 @@ func attrValueFromJSONImplied(b []byte) (attr.Type, attr.Value, error) {
 	case bool:
 		return types.BoolType, types.BoolValue(v), nil
 	case float64:
-		return types.NumberType, types.NumberValue(big.NewFloat(v)), nil
+		f, _, err := big.ParseFloat(strings.TrimSpace(string(b)), 10, 512, big.ToNearestEven)
+		if err != nil {
+			return nil, nil, err
+		}
+		return types.NumberType, types.NumberValue(f), nil
 	case string:
 		return types.StringType, types.StringValue(v), nil
 	default:
